@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""SkySync server: dashboard, weather, CSV uploads and live aircraft data."""
+"""SkySync dashboard server: live aircraft, weather, and CSV operations."""
 
 import json
 import os
 import time
+import threading
+from email.utils import parsedate_to_datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -23,13 +25,24 @@ AIRPORTS = {
 ROOT = Path(__file__).resolve().parent
 AIRCRAFT_CACHE = {}
 WEATHER_CACHE = {}
+# Provider cooldowns prevent repeated API calls after timeouts and HTTP 429s.
+PROVIDER_NEXT_TRY = {'OpenSky Network': 0.0, 'ADSB.lol': 0.0}
+AIRCRAFT_NEXT_TRY = {}
+LOCK = threading.RLock()
+AIRCRAFT_LOCKS = {name: threading.Lock() for name in AIRPORTS}
+WEATHER_LOCKS = {name: threading.Lock() for name in AIRPORTS}
+AIRCRAFT_CACHE_SECONDS = 180
+WEATHER_CACHE_SECONDS = 600
 
 
-def fetch_json(address, timeout=10):
-    request = Request(address, headers={
+def fetch_json(address, timeout=6, extra_headers=None):
+    headers = {
         'User-Agent': 'SkySyncStudentResearchPrototype/1.0',
         'Accept': 'application/json',
-    })
+    }
+    if extra_headers:
+        headers.update(extra_headers)
+    request = Request(address, headers=headers)
     with urlopen(request, timeout=timeout) as response:
         return json.load(response)
 
@@ -40,7 +53,7 @@ def get_opensky(airport, lat, lon):
         f'lamin={lat - 0.43:.5f}&lamax={lat + 0.43:.5f}&'
         f'lomin={lon - 0.43:.5f}&lomax={lon + 0.43:.5f}'
     )
-    payload = fetch_json(address, timeout=8)
+    payload = fetch_json(address, timeout=5)
     aircraft = []
     for state in payload.get('states') or []:
         if len(state) < 11 or state[5] is None or state[6] is None:
@@ -48,71 +61,143 @@ def get_opensky(airport, lat, lon):
         aircraft.append({
             'id': state[0] or '',
             'callsign': (state[1] or '').strip(),
-            'lat': state[6],
-            'lon': state[5],
+            'lat': state[6], 'lon': state[5],
             'alt_m': state[7],
             'on_ground': bool(state[8]),
             'speed_ms': state[9],
             'heading': state[10],
         })
-    return {
-        'source': 'OpenSky Network',
-        'airport': airport,
-        'time': payload.get('time') or int(time.time()),
-        'aircraft': aircraft,
-    }
+    return {'source': 'OpenSky Network', 'airport': airport,
+            'time': payload.get('time') or int(time.time()), 'aircraft': aircraft}
 
 
 def get_adsb_lol(airport, lat, lon):
-    # Radius is in nautical miles; the API supplies live nearby positions.
-    address = f'https://api.adsb.lol/v2/point/{lat}/{lon}/45'
-    payload = fetch_json(address, timeout=12)
+    # The supported v2 geographical endpoint expects latitude, longitude, distance.
+    address = f'https://api.adsb.lol/v2/lat/{lat}/lon/{lon}/dist/45'
+    key = os.environ.get('ADSB_LOL_API_KEY', '').strip()
+    headers = {'x-api-key': key} if key else None
+    payload = fetch_json(address, timeout=6, extra_headers=headers)
     aircraft = []
     for item in payload.get('ac') or []:
         if item.get('lat') is None or item.get('lon') is None:
             continue
         altitude_ft = item.get('alt_baro')
         on_ground = altitude_ft == 'ground'
-        if not isinstance(altitude_ft, (int, float)):
+        if not isinstance(altitude_ft, (float, int)):
             altitude_ft = item.get('alt_geom')
         speed_knots = item.get('gs')
         aircraft.append({
             'id': item.get('hex', ''),
             'callsign': (item.get('flight') or '').strip(),
-            'lat': item['lat'],
-            'lon': item['lon'],
-            'alt_m': altitude_ft * 0.3048 if isinstance(altitude_ft, (int, float)) else None,
+            'lat': item['lat'], 'lon': item['lon'],
+            'alt_m': altitude_ft * 0.3048 if isinstance(altitude_ft, (float, int)) else None,
             'on_ground': on_ground,
-            'speed_ms': speed_knots * 0.514444 if isinstance(speed_knots, (int, float)) else None,
+            'speed_ms': speed_knots * 0.514444 if isinstance(speed_knots, (float, int)) else None,
             'heading': item.get('track'),
         })
-    return {
-        'source': 'ADSB.lol',
-        'airport': airport,
-        'time': int(time.time()),
-        'aircraft': aircraft,
-    } 
+    return {'source': 'ADSB.lol', 'airport': airport,
+            'time': int(time.time()), 'aircraft': aircraft}
+
+
+def cooldown_seconds(error):
+    if isinstance(error, HTTPError) and error.code == 429:
+        # Respect Retry-After, whether seconds or an HTTP date.
+        raw = (error.headers.get('Retry-After') or '').strip()
+        try:
+            seconds = float(raw)
+        except ValueError:
+            try:
+                seconds = parsedate_to_datetime(raw).timestamp() - time.time()
+            except (TypeError, ValueError, OverflowError):
+                seconds = 3600
+        return max(60, min(86400, int(seconds)))
+    if isinstance(error, HTTPError) and error.code in (401, 403):
+        return 1800
+    return 180
+
+
+def aircraft_snapshot(airport):
+    """Query providers with shared cooldowns; never label old data as live."""
+    now = time.time()
+    with LOCK:
+        previous = AIRCRAFT_CACHE.get(airport)
+        if previous and now - previous['received_at'] < AIRCRAFT_CACHE_SECONDS:
+            return 200, previous['value']
+        if now < AIRCRAFT_NEXT_TRY.get(airport, 0):
+            return 503, {'error': 'Live aircraft feeds are temporarily unavailable. Try again later.'}
+
+    with AIRCRAFT_LOCKS[airport]:
+        now = time.time()
+        with LOCK:
+            previous = AIRCRAFT_CACHE.get(airport)
+            if previous and now - previous['received_at'] < AIRCRAFT_CACHE_SECONDS:
+                return 200, previous['value']
+            if now < AIRCRAFT_NEXT_TRY.get(airport, 0):
+                return 503, {'error': 'Live aircraft feeds are temporarily unavailable. Try again later.'}
+
+        lat, lon = AIRPORTS[airport]
+        key = os.environ.get('ADSB_LOL_API_KEY', '').strip()
+        # With a key, try its independent quota first. Otherwise try OpenSky first.
+        providers = ([('ADSB.lol', get_adsb_lol), ('OpenSky Network', get_opensky)]
+                     if key else
+                     [('OpenSky Network', get_opensky), ('ADSB.lol', get_adsb_lol)])
+        earliest_retry = []
+        for name, provider in providers:
+            with LOCK:
+                eligible = PROVIDER_NEXT_TRY[name]
+            if time.time() < eligible:
+                earliest_retry.append(eligible)
+                continue
+            try:
+                value = provider(airport, lat, lon)
+                with LOCK:
+                    PROVIDER_NEXT_TRY[name] = 0
+                    AIRCRAFT_CACHE[airport] = {'received_at': time.time(), 'value': value}
+                    AIRCRAFT_NEXT_TRY[airport] = 0
+                return 200, value
+            except (HTTPError, URLError, TimeoutError, OSError, ValueError, TypeError) as exc:
+                next_try = time.time() + cooldown_seconds(exc)
+                with LOCK:
+                    PROVIDER_NEXT_TRY[name] = next_try
+                earliest_retry.append(next_try)
+                print(f'{name} failed for {airport}: {exc}; cooldown active', flush=True)
+
+        # Avoid hammering providers or holding browser connections open.
+        with LOCK:
+            AIRCRAFT_NEXT_TRY[airport] = min(earliest_retry) if earliest_retry else time.time() + 180
+        return 503, {'error': 'Live aircraft feeds are temporarily unavailable. Try again later.'}
 
 
 class Handler(BaseHTTPRequestHandler):
-    def send_json(self, code, value):
+    def send_json(self, code, value, send_body=True):
         raw = json.dumps(value).encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(raw)))
         self.end_headers()
-        self.wfile.write(raw)
+        if send_body:
+            try:
+                self.wfile.write(raw)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
-    def serve_html(self, name):
-        raw = (ROOT / name).read_bytes()
+    def serve_html(self, name, send_body=True):
+        try:
+            raw = (ROOT / name).read_bytes()
+        except OSError:
+            return self.send_json(500, {'error': 'Dashboard file not found.'}, send_body)
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Content-Length', str(len(raw)))
         self.end_headers()
-        self.wfile.write(raw)
+        if send_body:
+            try:
+                self.wfile.write(raw)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
 
     def check_origin(self):
         origin = self.headers.get('Origin')
@@ -122,32 +207,42 @@ class Handler(BaseHTTPRequestHandler):
     def weather(self, airport):
         if airport not in AIRPORTS:
             return self.send_json(400, {'error': 'Invalid airport.'})
-        old = WEATHER_CACHE.get(airport)
-        if old and time.time() - old['at'] < 600:
-            return self.send_json(200, old['data'])
+        with WEATHER_LOCKS[airport]:
+            old = WEATHER_CACHE.get(airport)
+            now = time.time()
+            if old and now - old['at'] < WEATHER_CACHE_SECONDS:
+                return self.send_json(200, old['data'])
+            # Do not retry weather on every page reload during an outage.
+            if old and now < old.get('next_try', 0):
+                return self.send_json(200, {**old['data'], 'stale': True})
+            if not old and now < getattr(self.server, 'weather_retry', {}).get(airport, 0):
+                return self.send_json(503, {'error': 'Weather feed temporarily unavailable.'})
+            lat, lon = AIRPORTS[airport]
+            address = (
+                f'https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}'
+                '&current=temperature_2m,wind_speed_10m,wind_gusts_10m,'
+                'wind_direction_10m,visibility,weather_code,precipitation,rain,snowfall'
+                '&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto'
+            )
+            try:
+                payload = fetch_json(address, timeout=6)
+                data = {'airport': airport, 'source': 'Open-Meteo',
+                        'current': payload.get('current', {}), 'fetched_at': time.time()}
+                WEATHER_CACHE[airport] = {'at': time.time(), 'data': data}
+                return self.send_json(200, data)
+            except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+                print(f'Weather failed for {airport}: {exc}', flush=True)
+                if old:
+                    old['next_try'] = time.time() + 180
+                    return self.send_json(200, {**old['data'], 'stale': True})
+                self.server.weather_retry[airport] = time.time() + 180
+                return self.send_json(503, {'error': 'Weather feed temporarily unavailable.'})
 
-        lat, lon = AIRPORTS[airport]
-        address = (
-            f'https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}'
-            '&current=temperature_2m,wind_speed_10m,wind_gusts_10m,'
-            'wind_direction_10m,visibility,weather_code,precipitation,rain,snowfall'
-            '&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto'
-        )
-        try:
-            payload = fetch_json(address, timeout=12)
-            data = {
-                'airport': airport,
-                'source': 'Open-Meteo',
-                'current': payload.get('current', {}),
-                'fetched_at': time.time(),
-            }
-            WEATHER_CACHE[airport] = {'at': time.time(), 'data': data}
-            self.send_json(200, data)
-        except (HTTPError, URLError, TimeoutError, OSError, ValueError):
-            if old:
-                self.send_json(200, {**old['data'], 'stale': True})
-            else:
-                self.send_json(502, {'error': 'Weather feed is unavailable.'})
+    def do_HEAD(self):
+        request = urlparse(self.path)
+        if request.path in ('/', '/index.html'):
+            return self.serve_html('index.html', send_body=False)
+        return self.send_json(404, {'error': 'Not found'}, send_body=False)
 
     def do_POST(self):
         path = urlparse(self.path).path
@@ -160,15 +255,14 @@ class Handler(BaseHTTPRequestHandler):
             if length < 1 or length > 2_000_000:
                 return self.send_json(413, {'error': 'CSV must be 1 byte to 2 MB'})
             raw = self.rfile.read(length).decode('utf-8-sig')
-            self.send_json(200, import_upload(raw))
+            return self.send_json(200, import_upload(raw))
         except (UnicodeError, ValueError, OSError) as exc:
-            self.send_json(400, {'error': str(exc)[:300]})
+            return self.send_json(400, {'error': str(exc)[:300]})
 
     def do_GET(self):
         request = urlparse(self.path)
         if request.path in ('/', '/index.html'):
             return self.serve_html('index.html')
-
         airport = parse_qs(request.query).get('airport', ['KJFK'])[0].upper()
         if request.path == '/api/weather':
             return self.weather(airport)
@@ -183,30 +277,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(404, {'error': 'Not found'})
         if airport not in AIRPORTS:
             return self.send_json(400, {'error': 'Invalid airport selection'})
-
-        old = AIRCRAFT_CACHE.get(airport)
-        if old and time.time() - old['received_at'] < 120:
-            return self.send_json(200, old['value'])
-        lat, lon = AIRPORTS[airport]
-        try:
-            value = get_opensky(airport, lat, lon)
-        except (HTTPError, URLError, TimeoutError, ValueError, OSError) as first_error:
-            print(f'OpenSky failed for {airport}: {first_error}', flush=True)
-            try:
-                value = get_adsb_lol(airport, lat, lon)
-            except (HTTPError, URLError, TimeoutError, ValueError, OSError) as backup_error:
-                print(f'ADSB.lol failed for {airport}: {backup_error}', flush=True)
-                if old:
-                    return self.send_json(200, {**old['value'], 'stale': True})
-                return self.send_json(502, {'error': 'Both live aircraft feeds are unavailable.'})
-
-        AIRCRAFT_CACHE[airport] = {'received_at': time.time(), 'value': value}
-        self.send_json(200, value)
+        code, data = aircraft_snapshot(airport)
+        return self.send_json(code, data)
 
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', '8000'))
     server = ThreadingHTTPServer(('0.0.0.0', port), Handler)
+    server.weather_retry = {}
     print(f'SkySync is running on port {port}', flush=True)
     try:
         server.serve_forever()
