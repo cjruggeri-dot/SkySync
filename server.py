@@ -139,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(502,{'error':f'OpenSky request failed: {str(exc)[:160]}'})
 
 if __name__=='__main__':
-    server=ThreadingHTTPServer((os.getenv('SKYSYNC_HOST','127.0.0.1'),int(os.getenv('PORT','8000'))),Handler)
+    server=ThreadingHTTPServer(('0.0.0.0',int(os.getenv('PORT','8000'))),Handler)
     print('SkySync is running: http://localhost:8000')
     print('Press Ctrl+C to stop. For classroom demonstration only.')
     try:server.serve_forever()
