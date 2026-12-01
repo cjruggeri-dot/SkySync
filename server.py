@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent
 AIRCRAFT_CACHE = {}
 WEATHER_CACHE = {}
 # Provider cooldowns prevent repeated API calls after timeouts and HTTP 429s.
-PROVIDER_NEXT_TRY = {'OpenSky Network': 0.0, 'ADSB.lol': 0.0}
+PROVIDER_NEXT_TRY = {'adsb.fi': 0.0, 'OpenSky Network': 0.0, 'ADSB.lol': 0.0}
 AIRCRAFT_NEXT_TRY = {}
 LOCK = threading.RLock()
 AIRCRAFT_LOCKS = {name: threading.Lock() for name in AIRPORTS}
@@ -34,7 +34,7 @@ WEATHER_LOCKS = {name: threading.Lock() for name in AIRPORTS}
 AIRCRAFT_CACHE_SECONDS = 180
 WEATHER_CACHE_SECONDS = 600
 
-# OpenSky OAuth2 credentials must be set as private Railway environment variables.
+# OpenSky OAuth2 credentials may be set as private Render environment variables.
 # Never commit a client secret into this source file.
 OPENSKY_TOKEN_URL = (
     'https://auth.opensky-network.org/auth/realms/opensky-network/'
@@ -135,32 +135,46 @@ def get_opensky(airport, lat, lon):
             'time': payload.get('time') or int(time.time()), 'aircraft': aircraft}
 
 
-def get_adsb_lol(airport, lat, lon):
-    # The supported v2 geographical endpoint expects latitude, longitude, distance.
-    address = f'https://api.adsb.lol/v2/lat/{lat}/lon/{lon}/dist/45'
-    key = os.environ.get('ADSB_LOL_API_KEY', '').strip()
-    headers = {'x-api-key': key} if key else None
-    payload = fetch_json(address, timeout=6, extra_headers=headers)
+
+
+def parse_adsb_aircraft(payload, airport, source):
+    """Normalize ADS-B v2/v3 aircraft records for the existing SkySync map."""
+    if not isinstance(payload, dict) or not isinstance(payload.get('ac'), list):
+        raise ValueError(f'{source} returned an unexpected response')
     aircraft = []
-    for item in payload.get('ac') or []:
-        if item.get('lat') is None or item.get('lon') is None:
+    for item in payload['ac']:
+        if not isinstance(item, dict) or item.get('lat') is None or item.get('lon') is None:
             continue
         altitude_ft = item.get('alt_baro')
         on_ground = altitude_ft == 'ground'
-        if not isinstance(altitude_ft, (float, int)):
+        if not isinstance(altitude_ft, (int, float)):
             altitude_ft = item.get('alt_geom')
         speed_knots = item.get('gs')
         aircraft.append({
             'id': item.get('hex', ''),
             'callsign': (item.get('flight') or '').strip(),
             'lat': item['lat'], 'lon': item['lon'],
-            'alt_m': altitude_ft * 0.3048 if isinstance(altitude_ft, (float, int)) else None,
+            'alt_m': altitude_ft * 0.3048 if isinstance(altitude_ft, (int, float)) else None,
             'on_ground': on_ground,
-            'speed_ms': speed_knots * 0.514444 if isinstance(speed_knots, (float, int)) else None,
+            'speed_ms': speed_knots * 0.514444 if isinstance(speed_knots, (int, float)) else None,
             'heading': item.get('track'),
         })
-    return {'source': 'ADSB.lol', 'airport': airport,
+    return {'source': source, 'airport': airport,
             'time': int(time.time()), 'aircraft': aircraft}
+
+
+def get_adsb_fi(airport, lat, lon):
+    """Public non-commercial adsb.fi v3 nearby aircraft feed (45 nautical miles)."""
+    address = f'https://opendata.adsb.fi/api/v3/lat/{lat}/lon/{lon}/dist/45'
+    payload = fetch_json(address, timeout=9)
+    return parse_adsb_aircraft(payload, airport, 'adsb.fi')
+
+def get_adsb_lol(airport, lat, lon):
+    address = f'https://api.adsb.lol/v2/lat/{lat}/lon/{lon}/dist/45'
+    key = os.environ.get('ADSB_LOL_API_KEY', '').strip()
+    headers = {'x-api-key': key} if key else None
+    payload = fetch_json(address, timeout=7, extra_headers=headers)
+    return parse_adsb_aircraft(payload, airport, 'ADSB.lol')
 
 
 def cooldown_seconds(error):
@@ -200,11 +214,11 @@ def aircraft_snapshot(airport):
                 return 503, {'error': 'Live aircraft feeds are temporarily unavailable. Try again later.'}
 
         lat, lon = AIRPORTS[airport]
-        key = os.environ.get('ADSB_LOL_API_KEY', '').strip()
-        # With a key, try its independent quota first. Otherwise try OpenSky first.
-        providers = ([('ADSB.lol', get_adsb_lol), ('OpenSky Network', get_opensky)]
-                     if key else
-                     [('OpenSky Network', get_opensky), ('ADSB.lol', get_adsb_lol)])
+        # Prefer the public adsb.fi feed. OpenSky OAuth and ADSB.lol are fallback
+        # sources, so a slow auth server no longer delays successful map loads.
+        providers = [('adsb.fi', get_adsb_fi),
+                     ('OpenSky Network', get_opensky),
+                     ('ADSB.lol', get_adsb_lol)]
         earliest_retry = []
         for name, provider in providers:
             with LOCK:
@@ -249,6 +263,15 @@ class Handler(BaseHTTPRequestHandler):
     def serve_html(self, name, send_body=True):
         try:
             raw = (ROOT / name).read_bytes()
+            # adsb.fi terms require a visible attribution link.
+            if name == 'index.html':
+                credit = (b'<div style="position:fixed;bottom:8px;right:12px;'
+                          b'font:11px Arial,sans-serif;background:#ffffffed;'
+                          b'padding:3px 6px;border-radius:4px;z-index:9999">'
+                          b'Aircraft data: <a href="https://adsb.fi/" '
+                          b'target="_blank" rel="noopener noreferrer">adsb.fi</a>'
+                          b'</div>')
+                raw = raw.replace(b'</body>', credit + b'</body>')
         except OSError:
             return self.send_json(500, {'error': 'Dashboard file not found.'}, send_body)
         self.send_response(200)
