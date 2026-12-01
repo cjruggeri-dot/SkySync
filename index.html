@@ -1,0 +1,320 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SkySync | Airport Operations</title><style>
+:root{--navy:#10253f;--blue:#277cba;--cyan:#48b4d6;--bg:#f4f7fb;--line:#dce5ed;--ink:#16283f;--muted:#637589;--white:#fff;--red:#bb3e40;--green:#168267;--amber:#b98517}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}aside{position:fixed;left:0;top:0;bottom:0;width:244px;background:var(--navy);color:white;padding:28px 17px}.logo{font-size:27px;font-weight:800;letter-spacing:-.8px;padding:0 13px}.logo span{color:#66cfeb}.tag{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#94b9d1;margin:4px 13px 34px}.nav{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:10px;background:none;color:#c3d5e4;text-align:left;padding:13px 14px;margin:5px 0}.nav.active,.nav:hover{background:#244565;color:#fff}.nav .nicon{width:20px;text-align:center}.foot{position:absolute;bottom:25px;font-size:12px;color:#9ab4c8;padding:0 14px}main{margin-left:244px;padding:36px 42px;max-width:1750px}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800;color:#4287a7}h1{font-size:31px;letter-spacing:-.9px;margin:3px 0 5px}h2{font-size:18px;margin:0 0 15px}p.sub{margin:0 0 26px;color:var(--muted)}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.pill{display:inline-block;border:1px solid #c6dbe8;color:#36728d;border-radius:30px;padding:7px 13px;background:#edf6fa;font-size:12px;font-weight:700}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:24px 0}.card,.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 16px #15355709}.card{padding:22px}.kpi-title{font-size:12px;color:var(--muted);text-transform:uppercase;font-weight:750;letter-spacing:.7px}.kpi-val{font-size:31px;font-weight:800;letter-spacing:-1.3px;margin-top:8px}.kpi-meta{color:#698092;font-size:12px}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}.panel{padding:24px;margin-bottom:18px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.small{font-size:12px;color:var(--muted)}table{border-collapse:collapse;width:100%;min-width:600px}th{text-align:left;color:#60748b;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.45px;padding:12px 9px;background:#f6f9fb;border-bottom:1px solid var(--line)}td{padding:11px 9px;border-bottom:1px solid #eaf0f4}tbody tr:last-child td{border-bottom:0}.tablewrap{overflow:auto}.num{text-align:right;font-variant-numeric:tabular-nums}td input,td select{max-width:105px;width:100%;border:1px solid #d9e5ee;border-radius:7px;padding:7px;background:#fff;color:var(--ink)}.input-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.field label{display:block;font-size:12px;font-weight:750;color:#52677d;margin-bottom:6px}.field input{width:100%;padding:11px;border:1px solid #d8e2ec;border-radius:9px;background:#fff;min-width:0}.button{background:#197bb7;color:#fff;border:0;border-radius:9px;padding:10px 16px;font-weight:750}.button.secondary{background:#eaf3f8;color:#2c607d}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0 0}.alert{padding:14px;border-radius:10px;border:1px solid #cbe2db;background:#f0faf7;color:#216d5c}.alert.danger{background:#fff3f2;border-color:#f2c6c4;color:#973638}.alert strong{display:block}.graph{width:100%;height:260px}.legend{display:flex;gap:17px;align-items:center;font-size:12px;color:#647990;margin:4px 0 0}.swatch{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:6px}.hidden{display:none}.note{margin-top:20px;border-left:3px solid #93bad1;background:#eaf3fa;border-radius:0 8px 8px 0;padding:12px 15px;color:#3f617a;font-size:12px}.stat-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #ebf0f4}.stat-row:last-child{border:0}.status{display:inline-block;padding:4px 8px;border-radius:8px;font-size:11px;font-weight:800;background:#e9f7f0;color:#16785b}.status.warn{background:#fff0e9;color:#ac4d31}.hero{padding:27px;border-radius:15px;color:white;background:linear-gradient(125deg,#12385d,#2186b5);display:flex;justify-content:space-between;gap:25px;align-items:center}.hero h2{font-size:24px;margin:0 0 8px}.hero p{margin:0;color:#d3edf7;max-width:600px}.hero-graphic{font-size:65px;opacity:.7}.space{height:4px}.tabbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.tabbtn{padding:9px 14px;border-radius:8px;border:1px solid #d0e1ec;background:white;color:#467089}.tabbtn.active{background:#1e77ab;border-color:#1e77ab;color:white}.printonly{display:none}@media(max-width:1000px){aside{position:static;width:100%;padding:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.logo{font-size:22px}.tag,.foot{display:none}.nav{width:auto;font-size:12px;padding:8px 9px}.nav .nicon{display:none}main{margin:0;padding:22px}.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:580px){.cards,.input-grid{grid-template-columns:1fr 1fr}.kpi-val{font-size:25px}.top{display:block}.pill{margin-top:10px}.hero-graphic{display:none}}@media print{aside,.actions,.tabbar{display:none!important}main{margin:0;padding:5px}.panel,.card{box-shadow:none;break-inside:avoid}.hidden{display:block}.page{break-after:page}}
+
+/* Airport traffic module */
+.airport-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}.airport-controls .field{min-width:145px}.airport-controls select{width:100%;border:1px solid #d8e2ec;border-radius:9px;padding:10px;background:#fff;color:#16283f}.mode-toggle{display:flex;gap:6px;padding:4px;background:#edf4f8;border-radius:9px}.mode-toggle button{border:0;background:transparent;color:#315772;padding:8px 12px;border-radius:7px;font-weight:700}.mode-toggle button.active{background:#fff;box-shadow:0 1px 5px #15355722;color:#0b638f}.mini{font-size:11px;color:#6c7e90}.airport-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,.7fr);gap:18px}.airport-scene{width:100%;border-radius:13px;border:1px solid #dce5ed;background:#eaf3f8}.traffic-table{min-width:0}.traffic-table th,.traffic-table td{padding:9px 7px}.traffic-table th{font-size:10px}.traffic-table td{font-size:12px}.badge-live{display:inline-block;font-size:11px;border-radius:7px;padding:5px 9px;font-weight:800;background:#e7f5fd;color:#146e9e}.badge-live.demo{background:#fff2d8;color:#85600d}.caution{border-left:3px solid #d7a237;padding:10px 12px;background:#fff8e8;color:#77581e;font-size:12px;border-radius:0 7px 7px 0;margin:12px 0}.airport-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}.airport-cards .card{padding:16px}.airport-cards .kpi-val{font-size:26px}.rwy-legend{display:flex;gap:15px;flex-wrap:wrap;font-size:11px;color:#566e82;margin-top:12px}.rwy-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.range-field{display:flex;align-items:center;gap:9px}.range-field input{width:100%}.src-msg{font-size:12px;color:#6e8294;margin-top:7px}.data-state{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #d5e4ed;border-radius:18px;background:#f6fbfe;font-size:11px;color:#466985}@media(max-width:1100px){.airport-layout{grid-template-columns:1fr}.airport-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:580px){.airport-cards{grid-template-columns:1fr}.airport-controls .field{width:100%}}
+
+.geo-map{width:100%;height:465px;border-radius:13px;border:1px solid #dce5ed;overflow:hidden;background:#dfeaf2}.hidden-view{display:none!important}
+/* Compact aircraft roster matches the map height, even when expanded. */
+.aircraft-list-panel{min-width:0;display:flex;flex-direction:column;align-self:start}
+.aircraft-list-panel .aircraft-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.aircraft-list-panel .aircraft-list-heading h2{margin-bottom:8px}
+.aircraft-list-scroll{max-height:395px;overflow-y:auto;overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+.aircraft-list-panel:not(.expanded) .aircraft-list-scroll{max-height:none;overflow:visible}
+.aircraft-list-scroll table{width:100%;min-width:0}
+.aircraft-list-scroll th,.aircraft-list-scroll td{white-space:nowrap}
+.aircraft-list-scroll th{position:sticky;top:0;z-index:1}
+.aircraft-more{border:1px solid #c7dce9;border-radius:8px;padding:7px 12px;background:#edf6fb;color:#1c668c;font-size:12px;font-weight:750}
+.aircraft-more:hover{background:#daedf8}
+.aircraft-plane-marker{background:transparent;border:0}
+.aircraft-plane-marker svg{display:block;overflow:visible;filter:drop-shadow(0 1px 2px #152b4090)}
+.aircraft-list-panel tr[data-id]:hover{background:#eaf4fa!important}
+@media(max-width:580px){.aircraft-list-scroll{max-height:330px}.aircraft-list-panel .traffic-table th,.aircraft-list-panel .traffic-table td{font-size:10px;padding:8px 4px}}
+
+/* Small CSV box: only shown on Tracker, Weights, Scenario */
+.csv-mini{margin-top:18px;padding:16px 20px;box-shadow:none}
+.csv-mini .csv-title{font-size:15px;font-weight:750;margin:0 0 9px}
+.csv-mini-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.csv-mini select,.csv-mini input[type=file]{border:1px solid #d8e2ec;border-radius:8px;padding:8px;background:#fff;color:#16283f;font-size:12px;max-width:240px}
+.csv-mini .button{padding:8px 13px;font-size:12px}
+.csv-mini-result{color:#637589;font-size:12px;margin-top:8px;min-height:17px}
+.csv-mini .csv-foot{color:#8595a4;font-size:11px;margin-top:6px}
+.weather-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.weather-items>div{background:#f5f9fc;border:1px solid #e3edf4;padding:12px;border-radius:9px}.weather-items span{display:block;color:#66788b;font-size:11px}.weather-items strong{font-size:19px}.weather-mini{margin-top:18px}.wx-checks{border-top:1px solid #e4edf3;margin-top:14px;padding-top:12px}.wx-checks strong{display:block;font-size:13px}.wx-checks .wx-items{font-size:12px;color:#52677d;margin-top:4px}.wx-checks.wx-review strong{color:#ad552a}.wx-checks.wx-clear strong{color:#17755c}@media(max-width:580px){.weather-items{grid-template-columns:repeat(2,1fr)}}
+</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script></head><body><aside><div class="logo">Sky<span>Sync</span></div><div class="tag">Airport operations</div><button class="nav active" data-view="overview"><span class="nicon">◫</span>Overview</button><button class="nav" data-view="traffic"><span class="nicon">✈</span>Runway Traffic</button><button class="nav" data-view="tracker"><span class="nicon">≡</span>7-Day Tracker</button><button class="nav" data-view="settings"><span class="nicon">⚙</span>Aircraft Weights</button><button class="nav" data-view="scenario"><span class="nicon">▦</span>Scenario Planner</button><div class="foot">SkySync Operations<br>Live positions · modeled estimates</div></aside><main>
+<section class="page" id="overview"><div class="top"><div><div class="eyebrow">Operations / Runway monitoring</div><h1>Runway Operations Overview</h1><p class="sub">Traffic activity, runway wear estimates, and inspection monitoring.</p></div><div class="pill">● Planning Dashboard</div></div><div class="hero"><div><h2>Runway activity at a glance.</h2><p>Track aircraft activity, monitor wear estimates, and review inspection flags.</p></div><div class="hero-graphic">✈</div></div><div class="cards"><div class="card"><div class="kpi-title">Selected day wear</div><div id="kpi-wear" class="kpi-val">—</div><div class="kpi-meta">Weighted units</div></div><div class="card"><div class="kpi-title">Inspection threshold</div><div id="kpi-threshold" class="kpi-val">—</div><div class="kpi-meta">Wear limit</div></div><div class="card"><div class="kpi-title">Threshold utilization</div><div id="kpi-util" class="kpi-val">—</div><div class="kpi-meta">Wear ÷ benchmark</div></div><div class="card"><div class="kpi-title">Days flagged</div><div id="kpi-flags" class="kpi-val">—</div><div class="kpi-meta">Past seven days</div></div></div><div class="grid"><div><div class="panel"><div class="sectionhead"><h2>Daily weighted activity</h2><span class="small">Last seven days</span></div><svg class="graph" id="chart" viewBox="0 0 660 255" role="img" aria-label="Bar chart of weighted wear by day"></svg><div class="legend"><span><i class="swatch" style="background:#2b93c4"></i>Daily wear</span><span><i class="swatch" style="background:#c85555"></i>Inspection limit</span></div></div></div><div><div class="panel"><h2>Daily traffic inputs</h2><div class="field"><label for="chosenDay">Choose day</label><select id="chosenDay" style="width:100%;padding:10px;border:1px solid #d8e2ec;border-radius:9px;margin-bottom:12px"></select></div><div id="dayinputs" class="input-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><div class="actions"><button class="button" id="copyDay">Copy values to next day</button></div></div><div class="panel"><h2>Inspection status</h2><div id="alertbox" class="alert"></div><div class="stat-row" style="display:block;padding-bottom:3px"><strong id="overview-wx" style="font-size:12px">Weather check: Loading...</strong><span class="small" id="overview-wx-detail">Current weather near JFK</span></div><p class="small" style="margin-bottom:0">Planning indicator only; inspections require operational review.</p></div></div></div></section>
+<section id="tracker" class="page hidden"><div class="eyebrow">Operations log</div><h1>7-Day Aircraft Tracker</h1><p class="sub">Update aircraft activity and monitor daily inspection indicators.</p><div class="panel"><div class="sectionhead"><h2>Daily activity and wear estimates</h2><div class="actions" style="margin:0"><button class="button secondary" id="csv">Export CSV</button><button class="button secondary" id="reset">Reset data</button></div></div><div class="tablewrap"><table><thead><tr><th>Day</th><th>Commuter</th><th>Regional</th><th>Narrow body</th><th>Wide body</th><th class="num">Wear units</th><th>Alert</th><th class="num">Extra inspections</th></tr></thead><tbody id="logrows"></tbody></table></div></div><div class="note">Counts and wear values can be updated directly in this table.</div><div class="panel csv-mini"><div class="csv-title">Add landing data</div><div class="csv-mini-row"><select class="csv-airport" aria-label="CSV airport"><option value="KJFK">New York JFK</option><option value="KATL">Atlanta</option><option value="KLAX">Los Angeles</option><option value="KORD">Chicago O'Hare</option><option value="KPHL">Philadelphia</option><option value="KUNV">State College</option></select><input class="csv-file" type="file" accept=".csv,text/csv" aria-label="Choose landing CSV"><button class="button secondary csv-upload" type="button">Import CSV</button><button class="button secondary csv-use" type="button">Fill 7 days</button></div><div class="csv-mini-result" aria-live="polite">No file yet</div><div class="csv-foot">Only counts landings marked confirmed in your file. Estimates only.</div></div></section>
+<section id="settings" class="page hidden"><div class="eyebrow">Calculation inputs</div><h1>Aircraft Wear Settings</h1><p class="sub">Set aircraft weighting and the inspection threshold.</p><div class="grid"><div class="panel"><h2>Category settings</h2><div class="tablewrap"><table style="min-width:460px"><thead><tr><th>Category</th><th>Weight per movement</th><th>Average per day</th></tr></thead><tbody id="settingsrows"></tbody></table></div></div><div><div class="panel"><h2>Inspection settings</h2><div class="stat-row"><span>Projected total wear</span><strong id="projected">—</strong></div><div class="stat-row"><span>Inspection limit</span><strong id="thresholdread">—</strong></div><div class="stat-row"><span>Trigger level</span><strong>50% of projected wear</strong></div><div class="actions"><button class="button secondary" id="defaults">Restore defaults</button></div></div><div class="note">Wear scores are estimates. Final inspection decisions require approved airport procedures.</div></div></div><div class="panel csv-mini"><div class="csv-title">Add landing data</div><div class="csv-mini-row"><select class="csv-airport" aria-label="CSV airport"><option value="KJFK">New York JFK</option><option value="KATL">Atlanta</option><option value="KLAX">Los Angeles</option><option value="KORD">Chicago O'Hare</option><option value="KPHL">Philadelphia</option><option value="KUNV">State College</option></select><input class="csv-file" type="file" accept=".csv,text/csv" aria-label="Choose landing CSV"><button class="button secondary csv-upload" type="button">Import CSV</button><button class="button secondary csv-use" type="button">Set daily averages</button></div><div class="csv-mini-result" aria-live="polite">No file yet</div><div class="csv-foot">Only counts landings marked confirmed in your file. Estimates only.</div></div></section>
+<section id="scenario" class="page hidden"><div class="eyebrow">Planning / Scenarios</div><h1>Scenario Planner</h1><p class="sub">Adjust traffic volumes to compare potential operating conditions.</p><div class="grid"><div class="panel"><h2>Aircraft volumes</h2><div id="scenarioinputs" class="input-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><div class="actions"><button class="button secondary" id="loadCurrent">Use selected day's counts</button><button class="button secondary" id="loadAverage">Use daily averages</button></div></div><div class="panel"><h2>Projected results</h2><div class="stat-row"><span>Estimated weighted wear</span><strong id="scenarioWear">—</strong></div><div class="stat-row"><span>Change from selected day</span><strong id="scenarioDelta">—</strong></div><div class="stat-row"><span>Inspection threshold</span><strong id="scenarioThreshold">—</strong></div><div id="scenarioAlert" class="alert" style="margin-top:16px"></div><div class="stat-row" style="display:block"><strong id="scenario-wx" style="font-size:12px">Weather check: Loading...</strong><span class="small" id="scenario-wx-detail">Current weather near JFK</span></div></div></div><div class="note">Scenario estimates do not represent measured runway conditions.</div><div class="panel csv-mini"><div class="csv-title">Add landing data</div><div class="csv-mini-row"><select class="csv-airport" aria-label="CSV airport"><option value="KJFK">New York JFK</option><option value="KATL">Atlanta</option><option value="KLAX">Los Angeles</option><option value="KORD">Chicago O'Hare</option><option value="KPHL">Philadelphia</option><option value="KUNV">State College</option></select><input class="csv-file" type="file" accept=".csv,text/csv" aria-label="Choose landing CSV"><button class="button secondary csv-upload" type="button">Import CSV</button><button class="button secondary csv-use" type="button">Try latest day</button></div><div class="csv-mini-result" aria-live="polite">No file yet</div><div class="csv-foot">Only counts landings marked confirmed in your file. Estimates only.</div></div></section>
+
+<section id="traffic" class="page hidden">
+  <div class="top"><div><div class="eyebrow">Operations / Aircraft tracking</div><h1>Aircraft Traffic Map</h1><p class="sub">See aircraft flying near the airport.</p></div><span class="badge-live" id="traffic-mode-tag">● LIVE ADS-B</span></div>
+  <div class="panel">
+   <div class="airport-controls">
+    <div class="field"><label for="airport-select">Airport</label><select id="airport-select"><option value="KJFK">New York JFK · JFK</option><option value="KATL">Atlanta · ATL</option><option value="KLAX">Los Angeles · LAX</option><option value="KORD">Chicago O'Hare · ORD</option><option value="KPHL">Philadelphia · PHL</option><option value="KUNV">State College · UNV</option></select></div>
+    <button class="button" id="refresh-aircraft" type="button">Refresh positions</button>
+    <div><div class="data-state" id="data-state">Loading aircraft...</div><div class="src-msg" id="last-update">Getting live positions.</div></div>
+   </div>
+   <div class="airport-cards"><div class="card"><div class="kpi-title" id="traffic-count-label">Observed nearby aircraft</div><div class="kpi-val" id="traffic-count">—</div><div class="kpi-meta" id="traffic-count-desc">Observed positions</div></div><div class="card"><div class="kpi-title" id="traffic-arrivals-label">Airborne aircraft</div><div class="kpi-val" id="traffic-arrivals">—</div><div class="kpi-meta" id="traffic-arrivals-desc">In flight</div></div><div class="card"><div class="kpi-title" id="traffic-departures-label">On-ground aircraft</div><div class="kpi-val" id="traffic-departures">—</div><div class="kpi-meta" id="traffic-departures-desc">On ground</div></div></div>
+   <div class="airport-layout">
+     <div><div class="sectionhead"><h2 id="scene-title">Aircraft position map</h2><span class="small" id="scene-desc">Live positions near selected airport</span></div><svg class="airport-scene hidden-view" viewBox="0 0 760 465" id="airport-svg" role="img" aria-label="Interactive airport diagram with aircraft positions"></svg><div id="airport-map" class="geo-map" aria-label="Geographic map with nearby aircraft"></div><div class="small" id="map-tile-note" style="margin-top:6px"></div><div class="rwy-legend"><span><i style="background:#267fb2"></i>Airborne</span><span><i style="background:#e9a342"></i>Ground</span></div></div>
+     <div class="aircraft-list-panel" id="aircraft-list-panel"><div class="aircraft-list-heading"><h2>Aircraft in view <span class="small" id="aircraft-list-count"></span></h2><button type="button" class="aircraft-more" id="aircraft-more" aria-expanded="false" aria-controls="aircraft-list-scroll">Show more ▾</button></div><div class="small" id="traffic-table-note" style="margin-bottom:8px">Select a row to highlight an aircraft.</div><div class="aircraft-list-scroll" id="aircraft-list-scroll"><table class="traffic-table"><thead><tr><th>Callsign / ID</th><th>Status</th><th class="num">Altitude</th><th class="num">Speed</th></tr></thead><tbody id="traffic-rows"></tbody></table></div><div class="note" id="traffic-explanation">Positions are observed. Runway assignments are not confirmed.</div></div>
+   </div>
+  </div>
+     <div class="panel weather-mini" aria-live="polite">
+    <div class="sectionhead"><h2 style="margin:0">Weather</h2><span class="small" id="weather-updated">Checking...</span></div>
+    <div class="weather-items"><div><span>Temp</span><strong id="wx-temp">—</strong></div><div><span>Wind</span><strong id="wx-wind">—</strong></div><div><span>Visibility</span><strong id="wx-vis">—</strong></div><div><span>Sky</span><strong id="wx-sky">—</strong></div></div>
+    <div class="wx-checks" id="wx-checks"><strong id="wx-check-title">Checking runway weather...</strong><div class="wx-items" id="wx-check-detail">—</div></div><div class="small" style="margin-top:10px">Weather model: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Not for flight decisions.</div>
+   </div>
+<div class="grid"><div class="panel"><h2>Traffic Demand Planner</h2><p class="small">Adjust traffic demand to explore estimated congestion.</p><div class="range-field"><label style="min-width:110px" for="load-range">Traffic demand</label><input id="load-range" type="range" min="30" max="170" value="100" step="5"><strong id="load-pct">100%</strong></div><div class="stat-row"><span>Projected queue</span><strong id="queue-est">—</strong></div><div class="stat-row"><span>Projected delay</span><strong id="delay-est">—</strong></div><div class="stat-row"><span>Projected utilization</span><strong id="capacity-est">—</strong></div><div class="actions"><button class="button secondary" id="apply-scenario" type="button">Apply to wear planner</button></div></div>
+   <div class="panel"><h2>Data Connection</h2><div class="stat-row"><span>Live source</span><strong>OpenSky Network</strong></div><div class="stat-row"><span>Refresh interval</span><strong>120 seconds (when enabled)</strong></div><div class="stat-row"><span>Location</span><strong>Bounding box near airport</strong></div><div class="stat-row"><span>Data available</span><strong>ADS-B position / speed / altitude</strong></div><div class="caution"><strong>Data note:</strong> Nearby aircraft may be passing through. Runway assignments, delays, and inspections are not confirmed by ADS-B alone.</div><p class="small">Live tracking requires the local server to be running.</p></div>
+  </div>
+ </section>
+</main><script>
+const categories=['Commuter','Regional','Narrow body','Wide body'];const originalWeights=[1,2,4,6],originalAverages=[0,256,986,216];const sample=[[0,180,400,155],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];const copy=a=>a.map(r=>[...r]);let weights=[...originalWeights],averages=[...originalAverages],days=copy(sample),selected=0,scenario=[...days[0]];const $=x=>document.getElementById(x),fmt=n=>Math.round(n).toLocaleString('en-US'),count=v=>Math.max(0,Math.min(1000000,Math.floor(Number(v)||0))),num=v=>Math.max(0,Math.min(1000000,Number(v)||0));const wear=r=>r.reduce((sum,v,i)=>sum+v*weights[i],0),projected=()=>wear(averages),threshold=()=>projected()/2,flag=r=>wear(r)>=threshold();const persist=()=>{try{localStorage.setItem('skysync-demo-v1',JSON.stringify({weights,averages,days}))}catch(e){}};try{const saved=JSON.parse(localStorage.getItem('skysync-demo-v1'));if(saved&&saved.days?.length===7&&saved.weights?.length===4){days=saved.days.map(r=>r.map(count));weights=saved.weights.map(num);averages=saved.averages.map(count);scenario=[...days[0]]}}catch(e){}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.view));render()});function drawChart(){let v=days.map(wear),max=Math.max(1,threshold()*1.16,...v.map(x=>x*1.15)),base=206,toph=16,chart=$('chart'),width=660,plotheight=base-toph;let str='';for(let i=0;i<5;i++){let val=max*i/4,y=base-val/max*plotheight;str+=`<line x1="55" x2="640" y1="${y}" y2="${y}" stroke="#e6eef4"/><text x="48" y="${y+4}" text-anchor="end" fill="#728498" font-size="11">${Math.round(val).toLocaleString()}</text>`}const ty=base-threshold()/max*plotheight;str+=`<line x1="55" x2="640" y1="${ty}" y2="${ty}" stroke="#c85555" stroke-dasharray="6 5" stroke-width="2"/><text x="633" y="${Math.max(12,ty-7)}" fill="#b84e4e" text-anchor="end" font-size="10">Benchmark</text>`;v.forEach((val,i)=>{let x=72+i*80,h=val/max*plotheight;str+=`<rect x="${x}" y="${base-h}" width="47" height="${h}" rx="5" fill="${val>=threshold()?'#db7d69':'#2b93c4'}"/><text x="${x+23}" y="${base+19}" text-anchor="middle" font-size="12" fill="#5a6e82">Day ${i+1}</text><text x="${x+23}" y="${Math.max(14,base-h-7)}" text-anchor="middle" font-size="10" fill="#425b70">${fmt(val)}</text>`});chart.innerHTML=str}
+function renderDayInputs(){ $('chosenDay').innerHTML=days.map((d,i)=>`<option value="${i}" ${i===selected?'selected':''}>Day ${i+1}</option>`).join('');$('dayinputs').innerHTML=categories.map((cat,i)=>`<div class="field"><label>${cat}</label><input type="number" min="0" step="1" data-idx="${i}" class="dayInput" value="${days[selected][i]}"></div>`).join('');document.querySelectorAll('.dayInput').forEach(el=>el.oninput=()=>{days[selected][+el.dataset.idx]=count(el.value);persist();render({keepDayInputs:true})})}
+function renderLog(){ $('logrows').innerHTML=days.map((d,i)=>`<tr><td><strong>Day ${i+1}</strong></td>${d.map((v,j)=>`<td><input aria-label="Day ${i+1} ${categories[j]}" type="number" min="0" step="1" data-day="${i}" data-cat="${j}" value="${v}"></td>`).join('')}<td class="num"><strong>${fmt(wear(d))}</strong></td><td>${flag(d)?'<span class="status warn">Inspection required</span>':'<span class="status">Below benchmark</span>'}</td><td class="num">${flag(d)?1:0}</td></tr>`).join('');$('logrows').querySelectorAll('input').forEach(el=>el.onchange=()=>{days[+el.dataset.day][+el.dataset.cat]=count(el.value);persist();render()})}
+function renderSettings(){ $('settingsrows').innerHTML=categories.map((cat,i)=>`<tr><td>${cat}</td><td><input type="number" class="weightInput" data-cat="${i}" min="0" step="0.1" value="${weights[i]}"></td><td><input type="number" class="averageInput" data-cat="${i}" min="0" step="1" value="${averages[i]}"></td></tr>`).join('');document.querySelectorAll('.weightInput').forEach(el=>el.onchange=()=>{weights[+el.dataset.cat]=num(el.value);persist();render()});document.querySelectorAll('.averageInput').forEach(el=>el.onchange=()=>{averages[+el.dataset.cat]=count(el.value);persist();render()});$('projected').textContent=fmt(projected());$('thresholdread').textContent=fmt(threshold())}
+function renderScenario(){ $('scenarioinputs').innerHTML=categories.map((cat,i)=>`<div class="field"><label>${cat}</label><input type="number" class="scenarioInput" data-cat="${i}" min="0" step="1" value="${scenario[i]}"></div>`).join('');document.querySelectorAll('.scenarioInput').forEach(el=>el.oninput=()=>{scenario[+el.dataset.cat]=count(el.value);renderScenarioResults()});renderScenarioResults()}function renderScenarioResults(){let s=wear(scenario),delta=s-wear(days[selected]);$('scenarioWear').textContent=fmt(s);$('scenarioDelta').textContent=(delta>0?'+':'')+fmt(delta)+' units';$('scenarioThreshold').textContent=fmt(threshold());$('scenarioAlert').className='alert'+(s>=threshold()?' danger':'');$('scenarioAlert').textContent=s>=threshold()?'Inspection flag triggered in this scenario':'Below inspection benchmark in this scenario'}
+function render(opts={}){let w=wear(days[selected]),t=threshold();$('kpi-wear').textContent=fmt(w);$('kpi-threshold').textContent=fmt(t);$('kpi-util').textContent=t>0?Math.round(w/t*100)+'%':'N/A';$('kpi-flags').textContent=days.filter(flag).length;$('alertbox').className='alert'+(w>=t?' danger':'');$('alertbox').innerHTML=w>=t?'<strong>Inspection required (model flag)</strong>Daily weighted wear meets or exceeds the spreadsheet benchmark.':'<strong>Below inspection benchmark</strong>Daily wear has not reached the spreadsheet threshold.';drawChart();if(!opts.keepDayInputs)renderDayInputs();renderLog();renderSettings();renderScenario()}
+$('chosenDay').onchange=e=>{selected=+e.target.value;scenario=[...days[selected]];render()};$('copyDay').onclick=()=>{if(selected<6){days[selected+1]=[...days[selected]];selected++;scenario=[...days[selected]];persist();render()}else alert('Day 7 is the last day of this log.')};$('reset').onclick=()=>{if(confirm('Reset seven-day aircraft counts to the default values?')){days=copy(sample);selected=0;scenario=[...days[0]];persist();render()}};$('defaults').onclick=()=>{weights=[...originalWeights];averages=[...originalAverages];persist();render()};$('loadCurrent').onclick=()=>{scenario=[...days[selected]];renderScenario()};$('loadAverage').onclick=()=>{scenario=[...averages];renderScenario()};$('csv').onclick=()=>{const head=['Day','Commuters','Regional','Narrow Body','Wide Body','Daily Wear Units','Alert','Extra Inspections'];const rows=days.map((d,i)=>['Day '+(i+1),...d,wear(d),flag(d)?'INSPECTION REQUIRED':'',flag(d)?1:0]);const csv=[head,...rows].map(r=>r.join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='SkySync_7_Day_Runway_Wear.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};render();
+
+// -------- SkySync airport traffic explorer --------
+const AIRPORTS={KJFK:{name:'New York JFK',lat:40.6413,lon:-73.7781},KATL:{name:'Atlanta',lat:33.6407,lon:-84.4277},KLAX:{name:'Los Angeles',lat:33.9416,lon:-118.4085},KORD:{name:'Chicago O’Hare',lat:41.9742,lon:-87.9073},KPHL:{name:'Philadelphia',lat:39.8744,lon:-75.2424},KUNV:{name:'State College',lat:40.8493,lon:-77.8487}};
+let trafficMode='live', liveAircraft=[], highlightID='', refreshedAt=null, liveTimer=null;
+let trafficMap=null, airportMarker=null, aircraftMarkers=[];
+// Animated positions are estimates between OpenSky observations, not new measurements.
+const movingPlanes=new Map();
+let mapAirportCode=null, lastAnimationTime=0;
+const SMOOTH_SECONDS=2, MAX_ESTIMATE_SECONDS=30;
+function predictedPlanePosition(plane, now){
+ const age=Math.max(0,(now-plane.reportedAt)/1000);
+ const a=plane.aircraft;
+ // At each refresh, ease from the previous displayed position to the new observation.
+ if(age<SMOOTH_SECONDS && plane.from){
+  const t=age/SMOOTH_SECONDS;
+  const ease=t*t*(3-2*t);
+  return [plane.from[0]+(a.lat-plane.from[0])*ease,plane.from[1]+(a.lon-plane.from[1])*ease];
+ }
+ const sec=Math.min(MAX_ESTIMATE_SECONDS,Math.max(0,age-SMOOTH_SECONDS));
+ const speed=a.ground?0:(Number.isFinite(a.speed)?a.speed*0.514444:0);
+ const heading=(Number.isFinite(a.heading)?a.heading:0)*Math.PI/180;
+ const lat=a.lat+Math.cos(heading)*speed*sec/111320;
+ const cosLat=Math.max(0.15,Math.cos(a.lat*Math.PI/180));
+ const lon=a.lon+Math.sin(heading)*speed*sec/(111320*cosLat);
+ return [lat,lon];
+}
+function animatePlanes(now){
+ if(trafficMap && !$('airport-map').classList.contains('hidden-view') && now-lastAnimationTime>=90){
+  lastAnimationTime=now;
+  const stamp=performance.now();
+  movingPlanes.forEach(plane=>{
+   const loc=predictedPlanePosition(plane,stamp);
+   plane.marker.setLatLng(loc);
+  });
+ }
+ requestAnimationFrame(animatePlanes);
+}
+requestAnimationFrame(animatePlanes);
+ let aircraftListExpanded=false;
+ // Original SVG icon faces north. Rotation is based on OpenSky true track when available.
+ const PLANE_PATH='M0,-12 L3,-4 L11,1 L11,4 L3,2 L3,9 L6,11 L6,13 L0,11 L-6,13 L-6,11 L-3,9 L-3,2 L-11,4 L-11,1 L-3,-4 Z';
+ function planeSVG(color,heading=0,selected=false){const a=Number.isFinite(heading)?heading:0;return `<svg xmlns="http://www.w3.org/2000/svg" width="${selected?34:26}" height="${selected?34:26}" viewBox="-17 -17 34 34" aria-hidden="true"><g transform="rotate(${a})"><path d="${PLANE_PATH}" fill="${color}" stroke="#fff" stroke-width="${selected?2.5:2}" stroke-linejoin="round"/></g>${selected?'<circle r="15" fill="none" stroke="#10253f" stroke-width="1.5" stroke-dasharray="3 2"/>':''}</svg>`;}
+
+function initTrafficMap(){
+ if(trafficMap || typeof L==='undefined') return;
+ trafficMap=L.map('airport-map',{zoomControl:true,scrollWheelZoom:true}).setView([33.6407,-84.4277],11);
+ // Geographic basemap. Do not use blocked OpenStreetMap volunteer tile endpoint.
+ const baseTiles=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{
+  maxZoom:18,
+  attribution:'Map tiles &copy; Esri; sources: Esri, HERE, USGS, and contributors'
+ }).addTo(trafficMap);
+ // Leave a clear message if the alternate tile provider is unavailable.
+ baseTiles.on('tileerror',()=>{
+  const msg=document.getElementById('map-tile-note');
+  if(msg) msg.textContent='Map tiles could not be loaded. Check internet access and the basemap provider. Aircraft position data can still load independently.';
+ });
+}
+function renderLeafletMap(){
+ initTrafficMap();
+ if(!trafficMap) return;
+ const code=$('airport-select').value;
+ const center=AIRPORTS[code];
+ if(mapAirportCode!==code){
+  mapAirportCode=code;
+  trafficMap.setView([center.lat,center.lon],11);
+  if(airportMarker) trafficMap.removeLayer(airportMarker);
+  airportMarker=L.marker([center.lat,center.lon]).addTo(trafficMap).bindPopup(center.name+' ('+code+')');
+  movingPlanes.forEach(p=>trafficMap.removeLayer(p.marker));
+  movingPlanes.clear();
+ }
+ const now=performance.now();
+ const all=trafficSnapshot();
+ const ids=new Set();
+ all.forEach(a=>{
+  if(!Number.isFinite(a.lat)||!Number.isFinite(a.lon))return;
+  ids.add(a.id);
+  const selected=a.id===highlightID;
+  const color=a.ground?'#e9a342':'#267fb2';
+  const icon=L.divIcon({className:'aircraft-plane-marker',html:planeSVG(color,a.heading,selected),iconSize:selected?[34,34]:[26,26],iconAnchor:selected?[17,17]:[13,13]});
+  const popup='<strong>'+svgEsc(a.call||a.id)+'</strong><br>'+(a.ground?'Ground':'Airborne')+'<br>Alt: '+(Number.isFinite(a.alt)?Math.round(a.alt).toLocaleString()+' ft':'—')+'<br>Speed: '+(Number.isFinite(a.speed)?Math.round(a.speed)+' kt':'—');
+  let plane=movingPlanes.get(a.id);
+  if(!plane){
+   const marker=L.marker([a.lat,a.lon],{icon,keyboard:true,title:a.call||a.id}).addTo(trafficMap);
+   marker.on('click',()=>{highlightID=a.id;renderTraffic()});
+   marker.bindPopup(popup);
+   plane={marker,aircraft:a,reportedAt:now,from:null};
+   movingPlanes.set(a.id,plane);
+  }else{
+   // The same refresh can render more than once (for example, Show more).
+   // Update observed positions only if the underlying report has changed.
+   if(plane.aircraft!==a){
+    plane.from=predictedPlanePosition(plane,now);
+    plane.aircraft=a;
+    plane.reportedAt=now;
+   }
+   plane.marker.setIcon(icon);
+   plane.marker.setPopupContent(popup);
+  }
+  if(selected && !plane.marker.isPopupOpen())plane.marker.openPopup();
+ });
+ movingPlanes.forEach((plane,id)=>{if(!ids.has(id)){trafficMap.removeLayer(plane.marker);movingPlanes.delete(id)}});
+ aircraftMarkers=[...movingPlanes.values()].map(p=>p.marker);
+ setTimeout(()=>trafficMap.invalidateSize(),50);
+}
+function demoAircraft(){const c=AIRPORTS[$('airport-select').value]||AIRPORTS.KATL;return [
+ {id:'SKY101',call:'SKY101',x:195,y:121,ground:false,alt:2200,speed:155,heading:115,phase:'Arrival*',lat:c.lat+0.11,lon:c.lon-0.14},
+ {id:'SKY204',call:'SKY204',x:293,y:216,ground:true,alt:0,speed:14,heading:80,phase:'Taxi*',lat:c.lat-0.015,lon:c.lon-0.03},
+ {id:'SKY309',call:'SKY309',x:420,y:300,ground:false,alt:1350,speed:126,heading:215,phase:'Departure*',lat:c.lat-0.09,lon:c.lon+0.05},
+ {id:'SKY414',call:'SKY414',x:565,y:148,ground:false,alt:2950,speed:182,heading:270,phase:'Arrival*',lat:c.lat+0.14,lon:c.lon+0.18},
+ {id:'SKY515',call:'SKY515',x:498,y:247,ground:true,alt:0,speed:0,heading:0,phase:'Holding*',lat:c.lat+0.005,lon:c.lon+0.08},
+ {id:'SKY616',call:'SKY616',x:117,y:329,ground:false,alt:4250,speed:213,heading:45,phase:'Transit*',lat:c.lat-0.18,lon:c.lon-0.22}];}
+function trafficSnapshot(){return trafficMode==='demo'?demoAircraft():liveAircraft;}
+function setTrafficState(message){$('data-state').textContent=message;}
+function startLiveTraffic(){
+ aircraftListExpanded=false;
+ trafficMode='live';
+ $('airport-svg').classList.add('hidden-view');
+ $('airport-map').classList.remove('hidden-view');
+ $('traffic-mode-tag').textContent='● LIVE ADS-B';
+ $('traffic-mode-tag').className='badge-live';
+ fetchTraffic();
+ clearInterval(liveTimer);
+ liveTimer=setInterval(fetchTraffic,120000);
+}
+
+function svgEsc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toNodes(items){return items.slice(0,55).map(a=>`<g data-aircraft="${svgEsc(a.id)}" style="cursor:pointer"><g transform="translate(${a.x} ${a.y}) rotate(${Number.isFinite(a.heading)?a.heading:0})"><path d="${PLANE_PATH}" fill="${a.ground?'#e9a342':'#267fb2'}" stroke="#fff" stroke-width="2" stroke-linejoin="round" ${a.id===highlightID?'stroke-width="3"':''}/></g><text x="${Math.min(700,a.x+12)}" y="${a.y-12}" font-size="11" font-weight="700" fill="#23425b">${svgEsc(a.call)}</text></g>`).join('')}
+function renderTraffic(){let all=trafficSnapshot();let observed=all.filter(a=>!a.ground).length,ground=all.filter(a=>a.ground).length;$('traffic-count').textContent=all.length;$('traffic-arrivals').textContent=trafficMode==='demo'?2:observed;$('traffic-departures').textContent=trafficMode==='demo'?1:ground;
+ let base=`<defs><pattern id="apgrid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#d7e7ef" stroke-width="1"/></pattern></defs><rect x="0" y="0" width="760" height="465" fill="#eaf3f8"/><rect x="0" y="0" width="760" height="465" fill="url(#apgrid)"/>`;
+ if(trafficMode==='demo'){base+=`<g transform="rotate(-18 380 227)"><rect x="68" y="204" width="630" height="46" rx="5" fill="#43596c"/><rect x="68" y="224" width="630" height="4" fill="#fff" stroke="#fff" stroke-dasharray="26 16"/><rect x="190" y="305" width="410" height="17" rx="6" fill="#b6c3cf"/><path d="M260 252 V305 M480 252 V305" stroke="#b6c3cf" stroke-width="12"/></g><rect x="19" y="17" width="238" height="38" rx="6" fill="#fff" fill-opacity=".83"/><text x="33" y="40" font-size="14" font-weight="700" fill="#27475f">Sample runway layout</text>`}
+ else{base+=`<line x1="380" y1="15" x2="380" y2="450" stroke="#7cafaa" stroke-dasharray="6 6"/><line x1="15" y1="232" x2="745" y2="232" stroke="#7cafaa" stroke-dasharray="6 6"/><circle cx="380" cy="232" r="11" fill="none" stroke="#1f876d" stroke-width="3"/><text x="396" y="222" font-size="12" font-weight="700" fill="#1f6658">Airport center</text><text x="19" y="28" font-size="12" fill="#486984">Nearby aircraft</text>`}
+ $('airport-svg').innerHTML=base+toNodes(all);$('aircraft-list-count').textContent='('+all.length+')';$('aircraft-more').style.display=all.length>5?'inline-block':'none';$('aircraft-more').textContent=aircraftListExpanded?'Show less ▴':'Show more ('+Math.max(0,all.length-5)+') ▾';$('aircraft-more').setAttribute('aria-expanded',String(aircraftListExpanded));$('aircraft-list-panel').classList.toggle('expanded',aircraftListExpanded);$('traffic-rows').innerHTML=all.length?all.slice(0,aircraftListExpanded?all.length:5).map(a=>`<tr style="cursor:pointer;background:${a.id===highlightID?'#edf7fe':''}" data-id="${svgEsc(a.id)}"><td><strong>${svgEsc(a.call||a.id)}</strong></td><td>${svgEsc(trafficMode==='demo'?a.phase:(a.ground?'Ground':'Airborne'))}</td><td class="num">${Number.isFinite(a.alt)?Math.round(a.alt).toLocaleString()+' ft':'—'}</td><td class="num">${Number.isFinite(a.speed)?Math.round(a.speed)+' kt':'—'}</td></tr>`).join(''):`<tr><td colspan="4" class="small">${trafficMode==='demo'?'No aircraft':'No aircraft positions returned.'}</td></tr>`;
+ $('traffic-rows').querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>{highlightID=r.dataset.id;renderTraffic()});
+  $('airport-svg').querySelectorAll('[data-aircraft]').forEach(g=>g.addEventListener('click',()=>{highlightID=g.dataset.aircraft;renderTraffic()}));
+ if(trafficMode==='live'){renderLeafletMap();} else if(trafficMode==='demo' && !$('airport-map').classList.contains('hidden-view')){renderLeafletMap();}}
+async function fetchTraffic(){if(trafficMode!=='live')return;setTrafficState('Loading OpenSky…');$('last-update').textContent='Requesting observed positions';try{let airport=$('airport-select').value;const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);let res;try{res=await fetch('/api/aircraft?airport='+encodeURIComponent(airport),{signal:ctl.signal,cache:'no-store'})}finally{clearTimeout(tm)}if(!res.ok){let err=await res.json().catch(()=>({error:'Request failed'}));throw new Error(err.error||('HTTP '+res.status))}const data=await res.json();liveAircraft=(data.aircraft||[]).filter(a=>Number.isFinite(a.lat)&&Number.isFinite(a.lon)).map(a=>{let center=AIRPORTS[airport];const span=.43;return {id:a.id,call:a.callsign||a.id,ground:!!a.on_ground,alt:Number.isFinite(a.alt_m)?a.alt_m*3.28084:null,speed:Number.isFinite(a.speed_ms)?a.speed_ms*1.94384:null,heading:Number.isFinite(a.heading)?a.heading:0,lat:a.lat,lon:a.lon,x:Math.max(24,Math.min(730,380+(a.lon-center.lon)/span*337)),y:Math.max(25,Math.min(440,232-(a.lat-center.lat)/span*205))}});refreshedAt=data.time;setTrafficState('Live feed received');$('last-update').textContent='Updated '+new Date(data.time*1000).toLocaleTimeString()+' · '+liveAircraft.length+' aircraft · moving positions are estimated';renderTraffic()}catch(err){liveAircraft=[];setTrafficState('Live feed unavailable');$('last-update').textContent=String(err.message||err)+' · Try again shortly';renderTraffic()}}
+function renderCongestion(){let pct=+$('load-range').value;$('load-pct').textContent=pct+'%';let utilization=Math.min(99,Math.round(pct*.68)),queue=Math.max(0,Math.round((pct-65)/13)),delay=Math.round(2+Math.pow(Math.max(0,pct-55)/22,1.65));$('queue-est').textContent=queue+' aircraft';$('delay-est').textContent=delay+' min';$('capacity-est').textContent=utilization+'%'}
+$('aircraft-more').onclick=()=>{aircraftListExpanded=!aircraftListExpanded;renderTraffic()};
+ $('airport-select').onchange=()=>{if(trafficMode==='live')fetchTraffic();else renderTraffic();fetchWeather()};$('refresh-aircraft').onclick=()=>trafficMode==='live'?fetchTraffic():renderTraffic();$('load-range').oninput=renderCongestion;
+$('apply-scenario').onclick=()=>{let fraction=(+$('load-range').value)/100;scenario=averages.map(v=>Math.round(v*fraction));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view==='scenario'));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!=='scenario'));renderScenario()};
+renderTraffic();renderCongestion();startLiveTraffic();
+document.querySelector('.nav[data-view="traffic"]').addEventListener('click',()=>setTimeout(()=>{if(trafficMap)trafficMap.invalidateSize();},100));
+
+// Small landing CSV helper for the three planning pages. No changes to Overview or live map.
+let csvAirport='KJFK', csvSummary=null;
+const csvBoxes=[...document.querySelectorAll('.csv-mini')];
+function csvMessage(value){csvBoxes.forEach(box=>box.querySelector('.csv-mini-result').textContent=value);}
+function csvSync(){csvBoxes.forEach(box=>box.querySelector('.csv-airport').value=csvAirport);}
+async function csvLoad(){
+ try{
+  const res=await fetch('/api/operations?airport='+encodeURIComponent(csvAirport),{cache:'no-store'});
+  const data=await res.json(); if(!res.ok)throw Error(data.error||'Could not read data');
+  csvSummary=data;
+  if(!data.arrivals){csvMessage('No landings loaded for this airport');return;}
+  const w=data.days.reduce((sum,d)=>sum+wear(d.counts),0);
+  const flagged=data.days.filter(d=>flag(d.counts)).length;
+  csvMessage(`${data.arrivals} landings · ${fmt(w)} wear points · ${flagged} day(s) flagged`);
+ }catch(e){csvSummary=null;csvMessage('Could not load CSV data');}
+}
+csvBoxes.forEach(box=>{
+ box.querySelector('.csv-airport').onchange=async e=>{csvAirport=e.target.value;csvSync();await csvLoad();};
+ box.querySelector('.csv-upload').onclick=async()=>{
+  const file=box.querySelector('.csv-file').files[0];
+  if(!file){csvMessage('Pick a CSV file first');return;}
+  if(file.size>2000000){csvMessage('File is too big (2 MB max)');return;}
+  csvMessage('Loading...');
+  try{
+   const res=await fetch('/api/operations/import',{method:'POST',headers:{'Content-Type':'text/csv; charset=utf-8'},body:await file.text()});
+   const data=await res.json();if(!res.ok)throw Error(data.error||'Import failed');
+   await csvLoad();
+  }catch(e){csvMessage('Import failed: '+String(e.message||e));}
+ };
+ box.querySelector('.csv-use').onclick=async()=>{
+  if(!csvSummary||!csvSummary.arrivals){csvMessage('Import landing data first');return;}
+  const entries=csvSummary.days;
+  const page=box.closest('section').id;
+  if(page==='tracker'){
+    if(!confirm('Replace the 7-day tracker counts with imported landings?'))return;
+    days=entries.map(d=>d.counts.map(count));selected=0;scenario=[...days[0]];persist();render();
+    csvMessage('7 days filled from CSV');
+  }else if(page==='settings'){
+    if(!confirm('Replace daily averages with imported 7-day averages?'))return;
+    averages=categories.map((c,i)=>Math.round(entries.reduce((n,d)=>n+d.counts[i],0)/7));persist();render();
+    csvMessage('Daily averages updated');
+  }else{
+    scenario=[...entries[6].counts];renderScenario();
+    csvMessage('Latest day added to Scenario Planner');
+  }
+ };
+});
+csvSync();csvLoad();
+
+// Live weather checks for planning only. Never change wear values or declare a runway safe.
+let weatherTimer=null, latestWeather=null;
+const weatherText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+const airportNames={KJFK:'JFK',KATL:'ATL',KLAX:'LAX',KORD:'ORD',KPHL:'PHL',KUNV:'UNV'};
+function weatherName(code){if(code===0)return 'Clear';if([1,2,3].includes(code))return 'Cloudy';if([45,48].includes(code))return 'Fog';if([51,53,55,56,57].includes(code))return 'Drizzle';if([61,63,65,66,67,80,81,82].includes(code))return 'Rain';if([71,73,75,77,85,86].includes(code))return 'Snow';if([95,96,99].includes(code))return 'Storm';return '—'}
+// Demonstration alert thresholds, not official runway inspection standards.
+function runwayWeatherChecks(w){
+ const items=[];
+ const temp=Number.isFinite(w.temperature_2m)?w.temperature_2m:null;
+ const rain=Number.isFinite(w.rain)?w.rain:null;
+ const precip=Number.isFinite(w.precipitation)?w.precipitation:null;
+ const snow=Number.isFinite(w.snowfall)?w.snowfall:null;
+ const gust=Number.isFinite(w.wind_gusts_10m)?w.wind_gusts_10m:null;
+ const vis=Number.isFinite(w.visibility)?w.visibility:null;
+ if((rain!==null&&rain>=2)||(precip!==null&&precip>=5))items.push('Check for standing water');
+ if((snow!==null&&snow>0)||([71,73,75,77,85,86].includes(w.weather_code)))items.push('Check for snow');
+ if(temp!==null&&temp<=32&&((precip!==null&&precip>0)||[56,57,66,67].includes(w.weather_code)))items.push('Check for ice');
+ if(gust!==null&&gust>=35)items.push('Check for debris');
+ if(vis!==null&&vis<1609.344)items.push('Low visibility');
+ return items;
+}
+function updateWeatherChecks(){
+ const airport=document.getElementById('airport-select').value;
+ const where=airportNames[airport]||airport;
+ const fresh=latestWeather&&latestWeather.airport===airport&&!latestWeather.stale&&Number.isFinite(latestWeather.fetched_at)&&Date.now()/1000-latestWeather.fetched_at<1800;
+ const checks=fresh?runwayWeatherChecks(latestWeather.current):[];
+ const status=!fresh?'Weather check: Unavailable':checks.length?'Weather check: Review':'Weather check: No alerts';
+ const message=!fresh?'No current weather data':checks.length?checks.join(' · '):'No weather flags right now';
+ weatherText('wx-check-title',status.replace('Weather check: ','') );
+ weatherText('wx-check-detail',message);
+ const panel=document.getElementById('wx-checks');panel.classList.toggle('wx-review',Boolean(fresh&&checks.length));panel.classList.toggle('wx-clear',Boolean(fresh&&!checks.length));
+ weatherText('overview-wx',status);weatherText('overview-wx-detail',where+' · '+message);
+ weatherText('scenario-wx',status);weatherText('scenario-wx-detail',where+' · '+message);
+}
+async function fetchWeather(){
+ const airport=document.getElementById('airport-select').value;
+ latestWeather=null;weatherText('weather-updated','Checking...');updateWeatherChecks();
+ try{
+  const response=await fetch('/api/weather?airport='+encodeURIComponent(airport),{cache:'no-store'});
+  const data=await response.json();if(!response.ok)throw Error(data.error||'Weather not available');
+  if(airport!==document.getElementById('airport-select').value)return;
+  const w=data.current||{};
+  weatherText('wx-temp',Number.isFinite(w.temperature_2m)?Math.round(w.temperature_2m)+'°F':'—');
+  weatherText('wx-wind',Number.isFinite(w.wind_speed_10m)?Math.round(w.wind_speed_10m)+' mph':'—');
+  weatherText('wx-vis',Number.isFinite(w.visibility)?(w.visibility/1609.344).toFixed(1)+' mi':'—');
+  weatherText('wx-sky',weatherName(w.weather_code));
+  const fetched=Number(data.fetched_at);
+  latestWeather={airport,current:w,fetched_at:fetched,stale:Boolean(data.stale)};
+  weatherText('weather-updated',data.stale?'Weather may be old':w.time?'Updated '+w.time.replace('T',' '):'Updated');
+ }catch(err){
+  if(airport!==document.getElementById('airport-select').value)return;
+  weatherText('weather-updated','Weather unavailable');['wx-temp','wx-wind','wx-vis','wx-sky'].forEach(id=>weatherText(id,'—'));
+  latestWeather=null;
+ }
+ updateWeatherChecks();
+}
+fetchWeather();weatherTimer=setInterval(fetchWeather,10*60*1000);
+</script></body></html>

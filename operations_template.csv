@@ -1,0 +1,3 @@
+event_id,date,airport,operation,category,runway,source,verification_status
+EXAMPLE001,2026-11-29,KJFK,ARRIVAL,Narrow body,22L,EXAMPLE ONLY - NOT VERIFIED,confirmed
+EXAMPLE002,2026-11-29,KJFK,DEPARTURE,Regional,22R,EXAMPLE ONLY - NOT VERIFIED,confirmed
