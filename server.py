@@ -31,7 +31,14 @@ AIRCRAFT_NEXT_TRY = {}
 LOCK = threading.RLock()
 AIRCRAFT_LOCKS = {name: threading.Lock() for name in AIRPORTS}
 WEATHER_LOCKS = {name: threading.Lock() for name in AIRPORTS}
-AIRCRAFT_CACHE_SECONDS = 180
+# One successful lookup per airport every five minutes, shared by all visitors.
+AIRCRAFT_CACHE_SECONDS = 300
+# Old positions are allowed for short outages, but NEVER labeled as live.
+STALE_MAX_SECONDS = 1800
+# Prevent quick airport switching / multiple visitors from flooding providers.
+GLOBAL_AIRCRAFT_INTERVAL_SECONDS = 20
+GLOBAL_AIRCRAFT_NEXT_TRY = 0.0
+GLOBAL_AIRCRAFT_FETCH_LOCK = threading.Lock()
 WEATHER_CACHE_SECONDS = 600
 
 # OpenSky OAuth2 credentials may be set as private Render environment variables.
@@ -194,56 +201,89 @@ def cooldown_seconds(error):
     return 180
 
 
+def cached_aircraft(airport, now=None, reason='Aircraft provider temporarily unavailable'):
+    """Return positions only if they are fresh enough, labeling stale records clearly."""
+    now = time.time() if now is None else now
+    with LOCK:
+        previous = AIRCRAFT_CACHE.get(airport)
+        if previous is None:
+            return 503, {'error': 'Live aircraft feeds are temporarily unavailable. Try again later.'}
+        age = max(0, now - previous['received_at'])
+        if age < AIRCRAFT_CACHE_SECONDS:
+            return 200, previous['value']
+        if age <= STALE_MAX_SECONDS:
+            # Keep the ORIGINAL observation time. No stale record may claim to be live.
+            return 200, {**previous['value'],
+                         'stale': True,
+                         'source': previous['value']['source'] + ' (cached, outdated)',
+                         'stale_age_seconds': int(age),
+                         'warning': reason + '. Positions are outdated.'}
+    return 503, {'error': 'Live aircraft feeds are temporarily unavailable. Try again later.'}
+
+
 def aircraft_snapshot(airport):
-    """Query providers with shared cooldowns; never label old data as live."""
+    """Single shared quota gate; cache, cooldowns and clearly labeled stale fallback."""
+    global GLOBAL_AIRCRAFT_NEXT_TRY
     now = time.time()
     with LOCK:
         previous = AIRCRAFT_CACHE.get(airport)
         if previous and now - previous['received_at'] < AIRCRAFT_CACHE_SECONDS:
             return 200, previous['value']
         if now < AIRCRAFT_NEXT_TRY.get(airport, 0):
-            return 503, {'error': 'Live aircraft feeds are temporarily unavailable. Try again later.'}
+            return cached_aircraft(airport, now)
+        if now < GLOBAL_AIRCRAFT_NEXT_TRY:
+            return cached_aircraft(airport, now, 'Next provider request is scheduled shortly')
 
-    with AIRCRAFT_LOCKS[airport]:
+    # Never queue dozens of simultaneous upstream requests. Reply from cache instead.
+    if not GLOBAL_AIRCRAFT_FETCH_LOCK.acquire(blocking=False):
+        return cached_aircraft(airport, reason='Another aircraft update is in progress')
+    try:
         now = time.time()
         with LOCK:
             previous = AIRCRAFT_CACHE.get(airport)
             if previous and now - previous['received_at'] < AIRCRAFT_CACHE_SECONDS:
                 return 200, previous['value']
-            if now < AIRCRAFT_NEXT_TRY.get(airport, 0):
-                return 503, {'error': 'Live aircraft feeds are temporarily unavailable. Try again later.'}
+            if now < GLOBAL_AIRCRAFT_NEXT_TRY or now < AIRCRAFT_NEXT_TRY.get(airport, 0):
+                return cached_aircraft(airport, now)
+            # Applies to ALL airports and users, even if the upstream call fails.
+            GLOBAL_AIRCRAFT_NEXT_TRY = now + GLOBAL_AIRCRAFT_INTERVAL_SECONDS
 
         lat, lon = AIRPORTS[airport]
-        # Prefer the public adsb.fi feed. OpenSky OAuth and ADSB.lol are fallback
-        # sources, so a slow auth server no longer delays successful map loads.
         providers = [('adsb.fi', get_adsb_fi),
                      ('OpenSky Network', get_opensky),
                      ('ADSB.lol', get_adsb_lol)]
-        earliest_retry = []
+        next_retries = []
+        attempted = False
         for name, provider in providers:
             with LOCK:
                 eligible = PROVIDER_NEXT_TRY[name]
             if time.time() < eligible:
-                earliest_retry.append(eligible)
+                next_retries.append(eligible)
                 continue
+            attempted = True
             try:
                 value = provider(airport, lat, lon)
                 with LOCK:
-                    PROVIDER_NEXT_TRY[name] = 0
+                    PROVIDER_NEXT_TRY[name] = 0.0
                     AIRCRAFT_CACHE[airport] = {'received_at': time.time(), 'value': value}
-                    AIRCRAFT_NEXT_TRY[airport] = 0
+                    AIRCRAFT_NEXT_TRY[airport] = 0.0
                 return 200, value
             except (HTTPError, URLError, TimeoutError, OSError, ValueError, TypeError) as exc:
-                next_try = time.time() + cooldown_seconds(exc)
+                retry_at = time.time() + cooldown_seconds(exc)
                 with LOCK:
-                    PROVIDER_NEXT_TRY[name] = next_try
-                earliest_retry.append(next_try)
+                    PROVIDER_NEXT_TRY[name] = retry_at
+                next_retries.append(retry_at)
                 print(f'{name} failed for {airport}: {exc}; cooldown active', flush=True)
 
-        # Avoid hammering providers or holding browser connections open.
         with LOCK:
-            AIRCRAFT_NEXT_TRY[airport] = min(earliest_retry) if earliest_retry else time.time() + 180
-        return 503, {'error': 'Live aircraft feeds are temporarily unavailable. Try again later.'}
+            AIRCRAFT_NEXT_TRY[airport] = (
+                min(next_retries) if next_retries else time.time() + 180
+            )
+        if attempted:
+            print(f'No live aircraft provider available for {airport}; using cached data if possible', flush=True)
+        return cached_aircraft(airport)
+    finally:
+        GLOBAL_AIRCRAFT_FETCH_LOCK.release()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -271,6 +311,21 @@ class Handler(BaseHTTPRequestHandler):
                           b'Aircraft data: <a href="https://adsb.fi/" '
                           b'target="_blank" rel="noopener noreferrer">adsb.fi</a>'
                           b'</div>')
+                # The existing frontend shows a green "Live feed received" state.
+                # Switch that label when the server returns a stale snapshot.
+                raw = raw.replace(
+                    b"setTrafficState('Live feed received')",
+                    b"setTrafficState(data.stale ? 'Cached positions - OUTDATED' : 'Live feed received')"
+                )
+                # Also label the observation timestamp visibly as outdated.
+                raw = raw.replace(
+                    b"$('last-update').textContent='Updated '",
+                    b"$('last-update').textContent=(data.stale ? 'OUTDATED cached positions - observed ' : 'Updated ')"
+                )
+                raw = raw.replace(
+                    b"$('last-update').textContent='Observed at '",
+                    b"$('last-update').textContent=(data.stale ? 'OUTDATED cached positions - observed ' : 'Observed at ')"
+                )
                 raw = raw.replace(b'</body>', credit + b'</body>')
         except OSError:
             return self.send_json(500, {'error': 'Dashboard file not found.'}, send_body)
@@ -379,4 +434,5 @@ if __name__ == '__main__':
         pass
     finally:
         server.server_close()
+
 
