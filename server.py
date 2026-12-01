@@ -70,8 +70,10 @@ def opensky_token(force_refresh=False):
             },
             method='POST',
         )
+        print('OpenSky diagnostic: requesting OAuth token', flush=True)
         with urlopen(request, timeout=12) as response:
             token_data = json.load(response)
+        print('OpenSky diagnostic: OAuth token received', flush=True)
         token = token_data.get('access_token')
         if not token:
             raise ValueError('OpenSky authentication returned no access token')
@@ -99,10 +101,14 @@ def get_opensky(airport, lat, lon):
         f'lamin={lat - 0.43:.5f}&lamax={lat + 0.43:.5f}&'
         f'lomin={lon - 0.43:.5f}&lomax={lon + 0.43:.5f}'
     )
+    print('OpenSky diagnostic: starting aircraft request', flush=True)
     token = opensky_token()
+    print('OpenSky diagnostic: using authenticated request' if token else 'OpenSky diagnostic: using anonymous request (credentials missing)', flush=True)
     headers = {'Authorization': f'Bearer {token}'} if token else None
     try:
+        print('OpenSky diagnostic: requesting aircraft positions', flush=True)
         payload = fetch_json(address, timeout=12, extra_headers=headers)
+        print('OpenSky diagnostic: aircraft response received', flush=True)
     except HTTPError as exc:
         # A token can expire early or be revoked. Re-authenticate once on 401.
         if exc.code != 401 or not token:
@@ -350,3 +356,4 @@ if __name__ == '__main__':
         pass
     finally:
         server.server_close()
+
